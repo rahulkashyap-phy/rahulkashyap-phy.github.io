@@ -15,6 +15,8 @@ from markdown_it import MarkdownIt
 from mdit_py_plugins.deflist import deflist_plugin
 from mdit_py_plugins.footnote import footnote_plugin
 
+from twmd import _inline as tw_inline
+
 MD = (MarkdownIt("commonmark", {"html": True, "typographer": False}).enable(["table", "strikethrough"])
       .use(deflist_plugin).use(footnote_plugin))
 # bare web addresses become links (markdown-it's linkify needs linkify-it-py, which alt-TW's pins don't have)
@@ -54,6 +56,20 @@ class Report:
 # ----------------------------------------------------------------------------- citations
 _ACCENTS = {'"': "\u0308", "'": "\u0301", "`": "\u0300", "^": "\u0302", "~": "\u0303", "c": "\u0327", "=": "\u0304",
             ".": "\u0307", "u": "\u0306", "v": "\u030c", "H": "\u030b"}
+
+
+# <<name args>>: an argument in """...""", "...", '...' or [[...]] may hold >> (e.g. a citation in a caption)
+MACRO_CALL = re.compile(r"<<([\w.-]+)(\s(?:\"\"\"[\s\S]*?\"\"\"|\"[^\"]*\"|'[^']*'|\[\[[^\]]*\]\]|[^\"'>]|>(?!>))*?)?>>")
+
+VIDEO_SRC = re.compile(r'(<iframe\b[^>]*?\ssrc=")https?://(?:www\.|m\.)?(?:youtube\.com/watch\?(?:[^"]*?&(?:amp;)?)?v=|youtu\.be/)'
+                       r'([\w-]{11})[^"]*(")', re.I)
+
+
+def video_src(text: str) -> str:
+    """YouTube refuses to show a watch?v= or youtu.be address inside a page (a blank box): use /embed/ instead."""
+    text = VIDEO_SRC.sub(lambda m: f"{m.group(1)}https://www.youtube.com/embed/{m.group(2)}{m.group(3)}", text)
+    return re.sub(r'<iframe\b(?![^>]*\breferrerpolicy=)([^>]*\ssrc="https://www\.youtube(?:-nocookie)?\.com/embed/)',
+                  r'<iframe referrerpolicy="strict-origin-when-cross-origin"\1', text, flags=re.I)
 
 
 def latex_text(s: str) -> str:
@@ -259,6 +275,7 @@ class Renderer:
 
     def fragment(self, text: str, page) -> str:
         """Markdown (+ the TiddlyWiki pieces) -> HTML; used for a page and for text inside a macro."""
+        text = video_src(text)
         keep: list[str] = []
         blocks: set[int] = set()
         self._fid = getattr(self, "_fid", 0) + 1          # each pass has its own placeholders: a macro's text may
@@ -274,12 +291,21 @@ class Renderer:
         text = re.sub(r"(?ms)^```.*?^```[ \t]*$", lambda m: ph(MD.render(m.group(0)), True), text)
         text = re.sub(r"`[^`\n]+`", lambda m: ph(MD.renderInline(m.group(0))), text)
 
-        # maths: $$...$$ alone in a paragraph is display; $$...$$ or $...$ inside text is inline (TiddlyWiki's rule)
-        def disp(m):
-            tex = html.unescape(m.group(1).strip()) + (r"\," + m.group(2) if m.group(2) else "")     # "$$...$$." keeps its full stop
-            return "\n\n" + ph('<div class="math display">\\[' + html.escape(tex) + "\\]</div>", True) + "\n\n"
-        text = re.sub(r"(?ms)^[ \t]*\$\$((?:(?!\$\$).)+?)\$\$[ \t]*([.,;])?[ \t]*$", disp, text)
-        text = re.sub(r"\$\$((?:(?!\$\$).)+?)\$\$", lambda m: ph('<span class="math">\\(' + html.escape(html.unescape(m.group(1))) + "\\)</span>"), text, flags=re.S)
+        # maths, as TiddlyWiki's KaTeX reads it: $$ pairs are taken strictly left to right (a line that starts with $$
+        # may be closing the pair before it), and a pair with a line break inside is display maths. A pair alone on
+        # its line(s) is a display block of its own ("$$...$$." keeps its full stop); other pairs, and $...$, are inline.
+        def dollars(m):
+            src, inner, punct = m.string, m.group(1), m.group(2) or ""
+            ls = src.rfind("\n", 0, m.start()) + 1
+            le = src.find("\n", m.end())
+            alone = not src[ls:m.start()].strip() and not src[m.end():len(src) if le < 0 else le].strip()
+            if alone:
+                tex = html.unescape(inner.strip()) + (r"\," + punct.strip() if punct else "")
+                return "\n\n" + ph('<div class="math display">\\[' + html.escape(tex) + "\\]</div>", True) + "\n\n"
+            if "\n" in inner.strip(" \t"):
+                return ph('<span class="math display">\\[' + html.escape(html.unescape(inner.strip())) + "\\]</span>") + punct
+            return ph('<span class="math">\\(' + html.escape(html.unescape(inner)) + "\\)</span>") + punct
+        text = re.sub(r"\$\$((?:(?!\$\$).)+?)\$\$([ \t]*[.,;](?=[ \t]*(?:\n|\Z)))?", dollars, text, flags=re.S)
         text = re.sub(r"(?<![\\$\w])\$(?=\S)([^$\n]+?)(?<=\S)\$(?![\w$])",
                       lambda m: ph('<span class="math">\\(' + html.escape(html.unescape(m.group(1))) + "\\)</span>"), text)
 
@@ -295,7 +321,7 @@ class Renderer:
             if alone and out.lstrip().startswith(("<div", "<ul", "<ol", "<figure", "<nav", "<details", "<h2")):
                 return "\n\n" + ph(out, True) + "\n\n"
             return ph(out)
-        text = re.sub(r"<<([\w.-]+)(\s[^>]*?)?>>", macro, text, flags=re.S)
+        text = MACRO_CALL.sub(macro, text)
 
         # images [img[...]] and links [[...]]
         def img(m):
@@ -323,6 +349,12 @@ class Renderer:
             body = re.sub(tag + r"(\d+)X", lambda m: keep[int(m.group(1))], body)
         return self.fix_hash_links(body, page)
 
+    def inline(self, wikitext: str, page) -> str:
+        """A short piece of wikitext (a caption) as inline HTML: italics, links, citations, maths."""
+        out = self.fragment(tw_inline(wikitext), page).strip()
+        m = re.fullmatch(r"<p>(.*)</p>", out, re.S)
+        return m.group(1) if m else out
+
     # ------------------------------------------------------------------ pieces
     def link(self, target: str, label: str, page) -> str:
         tp = self.site.pages.get(target)
@@ -331,6 +363,8 @@ class Renderer:
             if target in cited_keys(getattr(self, "_page_text", "")):
                 return f'<a class="sg-cite" href="#ref-{_slug(target)}" title="{tip}">{html.escape(label)}</a>'
             return f'<span class="sg-cite" title="{tip}">{html.escape(label)}</span>'
+        if tp is None and re.fullmatch(r"[^\s|]*/[^\s|/]+\.[A-Za-z0-9]{2,5}", target):
+            return f'<a href="{html.escape(self.site.asset(target))}">{html.escape(label)}</a>'   # a file (check_files checks it)
         if tp is None:
             self.site.report.missing_links[(target, page.title)] += 1
             return f'<span class="sg-nolink" title="not on the site">{html.escape(label)}</span>'
@@ -489,9 +523,10 @@ class Renderer:
             width = named.get("width", "")
             align = named.get("align", "")
             cap = named.get("caption", "")
-            tip = named.get("tooltip", "") or cap
+            cap_html = self.inline(cap, page) if cap else ""
+            tip = named.get("tooltip", "") or html.unescape(re.sub(r"<[^>]+>", "", cap_html))
             style = f' style="width:{html.escape(width)}"' if width else ""
-            caption = f"<figcaption>{html.escape(cap)}</figcaption>" if cap else ""
+            caption = f"<figcaption>{cap_html}</figcaption>" if cap else ""
             return (f'<figure class="sg-figure {name} align-{html.escape(align or "none")}"{style}>'
                     f'<img src="{html.escape(self.site.asset(src))}" alt="{html.escape(tip)}" title="{html.escape(tip)}">{caption}</figure>')
         self.site.report.unsupported[(name, page.title)] += 1

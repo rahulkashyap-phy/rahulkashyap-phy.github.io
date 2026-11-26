@@ -61,6 +61,42 @@ class Markup(unittest.TestCase):
         self.assertIn(r'<div class="math display">\[x_{2}\,.\]</div>', h)
         self.assertIn(r'\(y\)', h)
 
+    def test_maths_pairs_left_to_right(self):
+        # the Special Relativity problem box: a line starting with $$ closes the pair before it (TiddlyWiki's rule)
+        src = ("coordinates $$(ct,x)$$, $$\n\\nabla^2 \\phi = 0\n$$ \nPerform the same transformation to Schrodinger "
+               "equation, $$\n\\hbar \\phi\n$$ where $$V$$ is scalar.")
+        _, h = self.render(src)
+        self.assertIn(r'<span class="math">\((ct,x)\)</span>', h)
+        self.assertIn(r'<span class="math display">\[\nabla^2 \phi = 0\]</span>', h)
+        self.assertIn("Perform the same transformation to Schrodinger equation,", h)   # words, not maths
+        self.assertIn(r'<span class="math display">\[\hbar \phi\]</span>', h)
+        self.assertIn(r'<span class="math">\(V\)</span> is scalar', h)
+        _, h = self.render('<<problem "Show $$\na=b\n$$ then $$c$$.">>')
+        self.assertIn(r'<span class="math display">\[a=b\]</span>', h)                # inside a macro's text too
+        self.assertIn(r'<span class="math">\(c\)</span>.', h)
+
+    def test_youtube_watch_address_becomes_embed(self):
+        _, h = self.render('<iframe width="560" height="315" src="https://www.youtube.com/watch?v=iuGgjDKafdY" '
+                           'title="x"></iframe>\n\n<iframe src="https://youtu.be/JmSV8mISWmU?t=3"></iframe>\n\n'
+                           'see https://www.youtube.com/watch?v=iuGgjDKafdY')
+        self.assertIn('src="https://www.youtube.com/embed/iuGgjDKafdY"', h)
+        self.assertIn('src="https://www.youtube.com/embed/JmSV8mISWmU"', h)
+        self.assertIn('href="https://www.youtube.com/watch?v=iuGgjDKafdY"', h)          # links stay as they are
+        self.assertIn('<iframe referrerpolicy="strict-origin-when-cross-origin" width="560"', h)
+
+    def test_caption_with_citation_italics_and_link(self):
+        s = bib_site('<<image-polaroid img:"files/a.png" caption:"""Fig 2. //Left:// from <<citep "Bauswein:2013jpa" n>>, '
+                     '([[img|files/a.png]])""" tooltip:"tip">> after')
+        (s.root / "files").mkdir(exist_ok=True)
+        (s.root / "files" / "a.png").write_bytes(b"PNG")
+        s = Site(s.root)
+        h = s.renderer.render(s.pages["Home"])[0]
+        self.assertIn("<figcaption>Fig 2. <em>Left:</em> from <a", h)
+        self.assertIn("Bauswein et al. (2013)</a>", h)
+        self.assertIn('<a href="files/a.png"', h.split("<figcaption>")[1])
+        self.assertNotIn("tooltip:", h)                                               # the call ended at its own >>
+        self.assertIn("References", h)                                                # the caption's citation counts
+
     def test_maths_entities(self):
         _, h = self.render("so $$a &lt;&lt; b$$ holds")
         self.assertIn(r"\(a &lt;&lt; b\)", h)          # decoded, then escaped once for HTML
