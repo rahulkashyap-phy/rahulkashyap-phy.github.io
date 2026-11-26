@@ -1,0 +1,43 @@
+# The public website, built by sitegen (sitegen/build.py) on GitHub after every push (.github/workflows/static.yml).
+# The pages come from the CompAstro group wiki: every page tagged `public` there is copied into content/ and files/
+# by `stackctl site sync` (personal wiki -> group wiki -> public). Edit pages in the group wiki, not in content/.
+title: Nature and Numbers
+subtitle: Rahul Kashyap · Computational Astrophysics · IIT Bombay
+lang: en
+home: About
+content: content
+copy: [files, images, pdfs]   # files/: from the group wiki; images/, pdfs/: the old site's addresses, kept working
+footer: >-
+  © Rahul Kashyap · <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> ·
+  <a href="https://www.youtube.com/@AstroFluid">AstroFluid</a> · <a href="https://www.youtube.com/@nature-n-numbers">nature-n-numbers</a>
+  · pages from the CompAstro group wiki, built with sitegen
+profile:                 # the card the Profile look shows beside every page (from the old site's subtitle)
+  name: Rahul Kashyap
+  photo: files/site/images/rahul_Dec2018.JPG
+  lines:
+    - Non-linear personal web notebook
+    - Computational Astrophysics
+    - Department of Physics, IIT Bombay
+  email: rahulkashyap@iitb.ac.in
+  path: IIT Kgp › UMassD › ICTS › Penn State › IIT Bombay
+  links:
+    - {label: Department page, url: "https://www.phy.iitb.ac.in/en/content/rahul-kashyap"}
+    - {label: Book an appointment, url: "https://calendar.app.google/DccSMYHDzzND8ZKm9"}
+    - {label: AstroFluid, url: "https://www.youtube.com/@AstroFluid"}
+    - {label: nature-n-numbers, url: "https://www.youtube.com/@nature-n-numbers"}
+appearance:
+  default: paper         # Neo 2026-11-27. profile | observatory | campus | paper (the builder also has furo, classic, minimal)
+  offer: [profile, observatory, campus, paper]   # Neo 2026-11-26: classic, minimal, furo removed; [] hides the switcher
+  theme: auto            # auto | light | dark (visitors can change it)
+nav:
+  - caption: Website
+    tag: Website         # the group wiki's page "Website" orders this menu (its list field)
+    depth: 3
+more: true               # a "More pages" list for public pages the menu doesn't reach
+math_macros:             # the group wiki's KaTeX macros (alt-TW config/altw.yaml)
+  "\\vect": "\\mathbf{#1}"
+  "\\pd": "\\frac{\\partial #1}{\\partial #2}"
+  "\\pdt": "\\frac{\\partial #1}{\\partial t}"
+  "\\Div": "\\nabla \\cdot"
+  "\\Curl": "\\nabla \\times"
+  "\\Grad": "\\nabla"

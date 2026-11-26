@@ -1,25 +1,33 @@
 ### Hi there 👋
 
-This is repository of my academic activities hosted using github pages on https://rahulkashyap-phy.github.io/
+This is the repository of my academic website, https://rahulkashyap-phy.github.io/ (research, lecture notes,
+outreach, opportunities in my group). I will add my group's updates here as well.
 
-I will add my group's update here as well.
+## How the site is made
 
+- **The pages are written in the CompAstro group wiki** (markdown, edited in alt-TW). A page that is tagged `public`
+  there goes on the site; nothing else does. My own pages reach the group wiki first and go public from there.
+- **This repository holds a copy of those pages** in `content/` (pages as `Title.md` + `Title.md.meta`, citations
+  as bib entries in `content/bibtex/`) and the pictures and PDFs they use in `files/`. Both folders are generated:
+  edit the page in the group wiki, not here.
+- **A push builds the site.** `.github/workflows/static.yml` runs the builder in `sitegen/` (Python, markdown-it,
+  KaTeX for the maths), checks every link and picture, and publishes the result to the `gh-pages` branch, which
+  GitHub Pages serves.
+- **Four looks** (layout and colours, each light and dark): Paper (the default), Profile, Observatory and Campus. Visitors can
+  switch with the *Look* menu; `site.yaml` sets the default and which looks are offered (the builder has three more:
+  Furo, Classic, Minimal). `?look=observatory` in an address opens a page in that look.
 
-<!--
-**rahulkashyap-phy/rahulkashyap-phy.github.io** is a ✨ _special_ ✨ repository because its `README.md` (this file) appears on your GitHub profile.
+## Preview it locally
 
-Here are some ideas to get you started:
+```bash
+pip install -r sitegen/requirements.txt
+python sitegen/build.py serve      # http://127.0.0.1:7190/, rebuilt whenever a file changes
+python sitegen/build.py check      # build, then check every link and picture
+python -m unittest discover -s tests
+```
 
-- 🔭 I’m currently working on ...
-- 🌱 I’m currently learning ...
-- 👯 I’m looking to collaborate on ...
-- 🤔 I’m looking for help with ...
-- 💬 Ask me about ...
-- 📫 How to reach me: ...
-- 😄 Pronouns: ...
-- ⚡ Fun fact: ...
--->
-
+`legacy/index.html` is the old single-file TiddlyWiki version of the site (until November 2026), kept for reference;
+it is not published. `images/` and `pdfs/` keep the old site's file addresses working.
 
 This work is licensed under a
 [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License][cc-by-nc-sa].
