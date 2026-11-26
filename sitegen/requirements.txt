@@ -1,5 +1,0 @@
-# sitegen: the same pins as alt-TW (env/requirements.txt), so the wiki image and GitHub Actions build alike.
-markdown-it-py==4.2.0
-mdit-py-plugins==0.6.1
-mdurl==0.1.2
-pyyaml==6.0.3
