@@ -29,7 +29,7 @@ Lower limits of radii of maximum mass ($$R_{max}$$) and 1.6 solar mass NS ($$R_{
 > Please read full details here -- https://arxiv.org/abs/2111.05183 
 Please follow the video and paper to know about it in more details. 
 
-<<image-polaroid img:"files/site/images/rmax_mthmgmax_comb_12.png" width:"700px" align:"left" caption:"Fig 2. A modified version of Fig-1 showing some hypothetical events which could be observed in near future (see <<citep "Bogdanov2022-nn" n>> for details.)" tooltip:"prompt collapse constraints">>
+<<image-polaroid img:"files/site/images/rmax_mthmgmax_comb_12.png" width:"700px" align:"left" caption:"""Fig 2. A modified version of Fig-1 showing some hypothetical events which could be observed in near future (see <<citep "Bogdanov2022-nn" n>> for details.)""" tooltip:"prompt collapse constraints">>
 
 
 

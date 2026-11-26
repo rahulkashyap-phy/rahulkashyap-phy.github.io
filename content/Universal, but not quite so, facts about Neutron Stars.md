@@ -18,7 +18,7 @@ We also discuss a crucial point not highlighted in the literature. The model one
 
 Nuclear physicists use our knowledge of the standard model of particle physics to come up with models that describe supranuclear matter. Often they ask the question -- How big are neutron stars? This question is of prime importance to them as it tells them if their calculations are going in the right direction. In follow-up work, we plan to release an estimate of the accuracy with which we would be able to find the sizes of these objects. A preview of such a study can be found in <<citep "Bogdanov2022-nn" n>>.
 
-<<image-polaroid img:"files/site/images/massrad_unirel-GZ2021_network-ESa4cCa4c_SNRCUT-100.0_top_SNRevents-200_plotnevents-30.png" width:"400px" align:"leftt" caption:"Fig 2. Mass-Radius curve of three EOSs -- ALF2, APR3 and APR4 where correction is done for the respective models, from <<citep "Bogdanov2022-nn" n>>." tooltip:"BNS universal relation corrections.">>
+<<image-polaroid img:"files/site/images/massrad_unirel-GZ2021_network-ESa4cCa4c_SNRCUT-100.0_top_SNRevents-200_plotnevents-30.png" width:"400px" align:"left" caption:"""Fig 2. Mass-Radius curve of three EOSs -- ALF2, APR3 and APR4 where correction is done for the respective models, from <<citep "Bogdanov2022-nn" n>>.""" tooltip:"BNS universal relation corrections.">>
 
 
 
