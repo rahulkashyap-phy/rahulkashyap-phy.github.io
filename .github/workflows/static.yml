@@ -1,20 +1,20 @@
-# Build the website from content/ (the group wiki's public pages, copied by `stackctl site sync`) and publish it.
-# A push to main is all it takes: GitHub runs this, and the built site appears on the gh-pages branch, which
-# GitHub Pages serves at https://rahulkashyap-phy.github.io/.
-name: Build and publish the website
+# Test the website's source on every push to `public`. Nothing goes live from here.
+# The live site is the `main` branch, which GitHub Pages serves at https://rahulkashyap-phy.github.io/ as it is.
+# `stackctl site merge --yes` builds `public` and puts the finished pages on `main` (a merge of public into main).
+name: Test the website
 
 on:
   push:
     branches:
-      - main               # GitHub's name for the branch (the local branch is `public`, pushed to main)
-      - public             # in case the GitHub branch is renamed to public too
+      - public
+  pull_request:
   workflow_dispatch:
 
 permissions:
-  contents: write          # to push the built site to gh-pages
+  contents: read
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
     steps:
       - name: Check out the repository
@@ -29,9 +29,3 @@ jobs:
         run: python -m unittest discover -s tests
       - name: Build the site and check every link and picture
         run: python sitegen/build.py check
-      - name: Publish to gh-pages
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_dir: ./_site
-          publish_branch: gh-pages
