@@ -31,7 +31,8 @@ python -m unittest discover -s tests
 ```
 
 `legacy/index.html` is the old single-file TiddlyWiki version of the site (until November 2026), kept for reference;
-it is not on the live site. `images/` and `pdfs/` keep the old site's file addresses working.
+it is not on the live site. Pictures and PDFs come only from the group wiki (`files/`); the old site's `images/` and
+`pdfs/` copies were removed on 2026-11-29 so that `main` holds one copy of each file.
 
 This work is licensed under a
 [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International License][cc-by-nc-sa].

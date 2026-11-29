@@ -6,7 +6,7 @@ subtitle: Rahul Kashyap · Computational Astrophysics · IIT Bombay
 lang: en
 home: About
 content: content
-copy: [files, images, pdfs]   # files/: from the group wiki; images/, pdfs/: the old site's addresses, kept working
+copy: [files]                 # files/: from the group wiki, the only copy on the site (Neo 2026-11-29: one copy)
 footer: >-
   © Rahul Kashyap · <a href="http://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a> ·
   <a href="https://www.youtube.com/@AstroFluid">AstroFluid</a> · <a href="https://www.youtube.com/@nature-n-numbers">nature-n-numbers</a>
